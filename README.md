@@ -8,6 +8,7 @@
 
 ## How to Browse & Share
 
+- **Live Web Dashboard (GitHub Pages):** https://mateenahmed737.github.io/flowverse-qa-report/ *(once GitHub Pages is enabled on `main` / `/ (root)`)*
 - **Read inline on GitHub:** Open the [Master QA Report](flowverse_master_qa_report.md) or any module report under [`qa_modules/`](qa_modules/) — every finding and bottom **Visual Reference Gallery** renders screenshots inline.
 - **Share a single interactive HTML file:** Download [flowverse_qa_visual_report_standalone.html](flowverse_qa_visual_report_standalone.html) (*Open file → Download raw*, `14.16 MB`) and open it in any browser. Works **100% offline** with all `293` unique dashboard screenshots embedded, live search, filters, Dark/Light mode, and zoomable Lightbox.
 - **Import into Notion / ClickUp / Sheets:** Use [flowverse_master_qa_findings.csv](flowverse_master_qa_findings.csv) (`347` RFC-4180 rows; screenshot URLs point directly to `images/...` in this private repository).
