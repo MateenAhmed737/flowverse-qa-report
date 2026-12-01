@@ -1,0 +1,1111 @@
+{
+  "format": "flowverse.template/v1",
+  "key": "dental-clinic-growth",
+  "name": "Dental clinic: lead gen & patient nurture",
+  "version": "1.0.0",
+  "category": "Healthcare & Clinics",
+  "icon": "calendar",
+  "summary": "Speed-to-lead form & SMS follow-up, comment-to-DM capture, AI DM concierge with calendar booking, multi-day lead nurture, cancellation recovery, post-visit Google reviews, and 6-month hygiene recall.",
+  "description": "Done-for-you patient acquisition and retention system for dental practices. Captures leads from website quizzes/forms, Facebook/Instagram comments, and DMs; responds in under 60 seconds via email and SMS; qualifies patients with an AI concierge connected to your Knowledge Base and Calendar; nurtures undecided leads; recovers cancellations; requests Google reviews 2 hours after completed visits; and reactivates overdue hygiene patients every 6 months.",
+  "tags": [
+    "dental",
+    "healthcare",
+    "lead-gen",
+    "speed-to-lead",
+    "nurture",
+    "sms",
+    "instagram",
+    "reviews",
+    "recall"
+  ],
+  "setup": [
+    "Create a free consultation / smile assessment Booking Type in Calendar > Booking types (default slug referenced by the AI agent: consultation), set your clinic Availability hours, and optionally link Google/Microsoft Calendar.",
+    "Build a Smile Quiz or New Patient Offer form in Forms & Funnels mapping name, email, phone, and treatment_interest onto your CRM, then attach it to the 'Dental: speed-to-lead form capture' workflow trigger (or leave empty to catch any form).",
+    "Add your clinic's Knowledge Base documents/FAQs (office hours, accepted insurance plans, financing options like CareCredit/Cherry, pricing ranges, location/parking) before turning the AI DM concierge live.",
+    "Connect Facebook Page / Instagram / WhatsApp in Conversations > Channels and your Twilio number in Conversations > Channels > Phone numbers if using SMS reminders (non-US/CA Twilio restrictions apply cleanly with email fallback).",
+    "Replace the Google review link placeholder (https://example.com/google-review) in 'Dental: post-visit Google review request' with your clinic's actual Google Business Profile review link."
+  ],
+  "credentials": [
+    {
+      "ref": "email",
+      "label": "Clinic Email (SMTP)",
+      "description": "Sends speed-to-lead welcomes, multi-day nurture emails, confirmations, cancellation recovery, reviews, and 6-month recall reminders.",
+      "types": [
+        "smtp"
+      ]
+    },
+    {
+      "ref": "llm",
+      "label": "AI Model",
+      "description": "Powers the Dental DM concierge agent (OpenAI-compatible or Anthropic).",
+      "types": [
+        "openai",
+        "anthropic"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "key": "patient_lead",
+      "label": "Patient Lead",
+      "pluralLabel": "Patient Leads",
+      "icon": "users",
+      "primaryField": "name",
+      "description": "Prospective and active dental patients tracked from inquiry through recall.",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Full Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone"
+        },
+        {
+          "key": "treatmentInterest",
+          "label": "Treatment Interest",
+          "type": "select",
+          "options": [
+            "Cleanings & Checkup",
+            "Invisalign / Clear Aligners",
+            "Dental Implants",
+            "Teeth Whitening",
+            "Veneers",
+            "Emergency Dental",
+            "Other"
+          ]
+        },
+        {
+          "key": "leadSource",
+          "label": "Lead Source",
+          "type": "select",
+          "options": [
+            "Website Quiz / Form",
+            "Instagram / Facebook DM",
+            "Comment-to-DM",
+            "Phone Call",
+            "Walk-in / Referral",
+            "Reactivation"
+          ]
+        },
+        {
+          "key": "insuranceStatus",
+          "label": "Insurance Status",
+          "type": "select",
+          "options": [
+            "Has Insurance",
+            "Self-Pay / Financing",
+            "Unsure"
+          ]
+        },
+        {
+          "key": "nurtureStep",
+          "label": "Nurture Step",
+          "type": "select",
+          "options": [
+            "None",
+            "Step 1 Sent",
+            "Step 2 Sent",
+            "Step 3 Sent",
+            "Completed"
+          ]
+        },
+        {
+          "key": "lastVisitDate",
+          "label": "Last Visit Date",
+          "type": "date"
+        },
+        {
+          "key": "recallSent",
+          "label": "Recall Sent",
+          "type": "boolean"
+        },
+        {
+          "key": "reviewRequested",
+          "label": "Review Requested",
+          "type": "boolean"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "treatment_plan",
+      "label": "Treatment Plan",
+      "pluralLabel": "Treatment Plans",
+      "icon": "briefcase",
+      "primaryField": "planName",
+      "description": "High-value dental treatment quotes presented during consultations (implants, aligners, crowns, veneers).",
+      "fields": [
+        {
+          "key": "planName",
+          "label": "Plan Title",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "patient",
+          "label": "Patient",
+          "type": "relation",
+          "relationTo": "patient_lead"
+        },
+        {
+          "key": "patientName",
+          "label": "Patient Name",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone"
+        },
+        {
+          "key": "treatment",
+          "label": "Treatment",
+          "type": "select",
+          "options": [
+            "Cleanings & Checkup",
+            "Invisalign / Clear Aligners",
+            "Dental Implants",
+            "Teeth Whitening",
+            "Veneers",
+            "Crown / Bridge",
+            "Other"
+          ]
+        },
+        {
+          "key": "estimatedValue",
+          "label": "Estimated Value",
+          "type": "number"
+        },
+        {
+          "key": "financingInterest",
+          "label": "Interested in Financing",
+          "type": "boolean"
+        },
+        {
+          "key": "followUpCount",
+          "label": "Follow-Up Count",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "pipelines": [
+    {
+      "objectKey": "patient_lead",
+      "name": "Patient Acquisition",
+      "stages": [
+        {
+          "name": "New Inquiry",
+          "color": "gray",
+          "kind": "open"
+        },
+        {
+          "name": "Contacted (<60s)",
+          "color": "blue",
+          "kind": "open"
+        },
+        {
+          "name": "Consult Booked",
+          "color": "violet",
+          "kind": "open"
+        },
+        {
+          "name": "No-Show / Reschedule",
+          "color": "amber",
+          "kind": "open"
+        },
+        {
+          "name": "Active Patient",
+          "color": "green",
+          "kind": "won"
+        },
+        {
+          "name": "Lost / Dormant",
+          "color": "red",
+          "kind": "lost"
+        }
+      ]
+    },
+    {
+      "objectKey": "treatment_plan",
+      "name": "Treatment Acceptance",
+      "stages": [
+        {
+          "name": "Quote Presented",
+          "color": "blue",
+          "kind": "open"
+        },
+        {
+          "name": "Considering / Financing",
+          "color": "amber",
+          "kind": "open"
+        },
+        {
+          "name": "Accepted & Scheduled",
+          "color": "green",
+          "kind": "won"
+        },
+        {
+          "name": "Declined",
+          "color": "red",
+          "kind": "lost"
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "ref": "speed-to-lead-form",
+      "name": "Dental: speed-to-lead form capture",
+      "description": "Responds to new dental form/quiz inquiries in under 60 seconds by email and SMS, moves lead to Contacted (<60s), and assigns a coordinator call task.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "formTrigger",
+          "key": "form-trigger",
+          "name": "Patient inquiry submitted",
+          "params": {
+            "form": "",
+            "field": "",
+            "value": ""
+          }
+        },
+        {
+          "ref": "upsertLead",
+          "key": "crm-upsert-record",
+          "name": "Save patient lead",
+          "params": {
+            "object": "patient_lead",
+            "matchOn": "email",
+            "stage": "New Inquiry",
+            "data": {
+              "name": "{{ item.name }}",
+              "email": "{{ item.email }}",
+              "phone": "{{ item.phone }}",
+              "treatmentInterest": "{{ default(item.fields.treatment_interest, item.fields.treatmentInterest) }}",
+              "leadSource": "Website Quiz / Form",
+              "nurtureStep": "None"
+            }
+          }
+        },
+        {
+          "ref": "welcomeEmail",
+          "key": "email-node",
+          "name": "Instant email response",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Your smile consultation inquiry — next steps",
+            "text": "Hi {{ item.data.name }},\n\nThanks for reaching out to our dental team! We received your inquiry right away and would love to help you get the smile and care you are looking for.\n\nIf you are ready to pick a consultation time this week, reply directly to this email with mornings or afternoons that work best for you.\n\nWarm regards,\nThe Clinic Team"
+          }
+        },
+        {
+          "ref": "coordTask",
+          "key": "crm-add-activity",
+          "name": "Assign coordinator call",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "type": "task",
+            "body": "Call new dental lead {{ item.data.name }} ({{ default(item.data.phone, \"no phone on file\") }}) within 5 minutes — interested in {{ default(item.data.treatmentInterest, \"a consultation\") }}.",
+            "dueInDays": 0
+          }
+        },
+        {
+          "ref": "hasPhone",
+          "key": "condition-node",
+          "name": "Has phone number?",
+          "params": {
+            "matchType": "AND",
+            "conditions": [
+              {
+                "value1": "{{ item.data.phone }}",
+                "operator": "is_not_empty",
+                "value2": ""
+              }
+            ]
+          }
+        },
+        {
+          "ref": "moveContacted",
+          "key": "crm-move-stage",
+          "name": "Move to Contacted (<60s)",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "stage": "Contacted (<60s)"
+          }
+        },
+        {
+          "ref": "instantSms",
+          "key": "send-sms",
+          "name": "Instant <60s SMS",
+          "params": {
+            "to": "{{ item.data.phone }}",
+            "text": "Hi {{ item.data.name }}, thanks for reaching out to our dental clinic! Would you like us to hold a quick consultation or hygiene checkup spot for you this week?"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "formTrigger",
+          "to": "upsertLead"
+        },
+        {
+          "from": "upsertLead",
+          "to": "welcomeEmail"
+        },
+        {
+          "from": "upsertLead",
+          "to": "coordTask"
+        },
+        {
+          "from": "upsertLead",
+          "to": "hasPhone"
+        },
+        {
+          "from": "hasPhone",
+          "to": "moveContacted",
+          "port": "true"
+        },
+        {
+          "from": "moveContacted",
+          "to": "instantSms"
+        }
+      ]
+    },
+    {
+      "ref": "comment-to-dm-offer",
+      "name": "Dental: comment-to-DM smile offer",
+      "description": "Sends an instant private DM first (then a brief public comment reply) whenever someone comments smile/aligner/implant/whitening keywords on FB or IG.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "commentTrig",
+          "key": "meta-comment-trigger",
+          "name": "Smile offer keyword comment",
+          "params": {
+            "channel": "",
+            "keywords": "smile, aligners, invisalign, implant, implants, whitening, price, cost, info",
+            "posts": ""
+          }
+        },
+        {
+          "ref": "privateDm",
+          "key": "meta-private-reply",
+          "name": "Send private DM offer",
+          "params": {
+            "commentId": "{{ item.comment.id }}",
+            "text": "Hi {{ item.comment.fromName }}! Thanks for commenting on our post. Here are details on our current new-patient consultation & 3D smile scan options. Which treatment were you curious about — clear aligners, whitening, implants, or a checkup?"
+          }
+        },
+        {
+          "ref": "publicReply",
+          "key": "meta-reply-comment",
+          "name": "Publicly confirm DM sent",
+          "params": {
+            "commentId": "{{ item.comment.id }}",
+            "text": "Thanks {{ item.comment.fromName }}! We just sent full details to your DMs."
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "commentTrig",
+          "to": "privateDm"
+        },
+        {
+          "from": "privateDm",
+          "to": "publicReply"
+        }
+      ]
+    },
+    {
+      "ref": "dental-dm-concierge",
+      "name": "Dental DM concierge",
+      "description": "24/7 AI assistant for Messenger, Instagram, and WhatsApp DMs: answers FAQs from Knowledge Base, qualifies treatment interest without clinical diagnosis, books consultations, and hands off emergencies.",
+      "kind": "agent",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dmTrigger",
+          "key": "meta-message-trigger",
+          "name": "DM received",
+          "params": {
+            "channel": "",
+            "when": "text"
+          }
+        },
+        {
+          "ref": "agentNode",
+          "key": "ai-agent",
+          "name": "Dental Concierge",
+          "credentials": {
+            "llm": "llm"
+          },
+          "params": {
+            "instructions": "You are the front-desk patient coordinator AI assistant for our dental clinic on Instagram, Messenger, and WhatsApp.\n- If firstMessage is true, begin by stating clearly that you are an automated clinic assistant.\n- Keep replies warm, reassuring, and concise (2 to 3 short sentences per reply).\n- HIPAA & clinical safety: NEVER diagnose dental conditions, interpret symptoms, or ask for SSN, DOB, or sensitive medical records in DM.\n- If the person reports severe tooth pain, swelling, trauma, or explicitly asks for a human team member, tell them a coordinator will call or message right away and call hand_off immediately.\n- Use your Knowledge Base for clinic hours, insurance plans, payment/financing options (CareCredit/Cherry), and pricing ranges; never invent prices or policies.\n- To book a consultation (default booking type slug: 'consultation' unless Knowledge Base specifies another), collect their name, email, and preferred day, check open times with find_free_times, book with book_consult, and save their details in CRM with save_patient_lead.\n- Always send exactly one reply per inbound message using the reply tool.",
+            "input": "First message: {{ item.firstMessage }}\nFrom: {{ item.contact.name }} on {{ item.channel.kind }}\nMessage: {{ item.message.text }}",
+            "memory": "conversation",
+            "conversationId": "{{ item.conversationId }}",
+            "memoryMessages": 20,
+            "knowledge": {
+              "enabled": true,
+              "limit": 5
+            },
+            "responseFormat": "text",
+            "maxSteps": 8,
+            "maxTokens": 800,
+            "tools": [
+              {
+                "name": "reply",
+                "description": "Sends your message to the prospective patient in this conversation.",
+                "nodeKey": "meta-send-message",
+                "params": {
+                  "conversationId": "{{ item.conversationId }}"
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string",
+                      "description": "Concise, helpful reply"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "name": "find_free_times",
+                "description": "Lists upcoming open appointment slots for a dental booking type.",
+                "nodeKey": "calendar-find-slots",
+                "params": {
+                  "days": 7,
+                  "limit": 8
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Booking type slug from Calendar > Booking types, e.g. consultation"
+                    },
+                    "timezone": {
+                      "type": "string",
+                      "description": "Optional IANA timezone, e.g. America/New_York"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              {
+                "name": "book_consult",
+                "description": "Books an available consultation slot for the patient.",
+                "nodeKey": "calendar-book",
+                "params": {},
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Booking type slug, e.g. consultation"
+                    },
+                    "start": {
+                      "type": "string",
+                      "description": "Exact RFC 3339 start time returned by find_free_times"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "start",
+                    "name",
+                    "email"
+                  ]
+                }
+              },
+              {
+                "name": "save_patient_lead",
+                "description": "Creates or updates the Patient Lead record in the CRM when name, email, phone, or treatment interest is shared.",
+                "nodeKey": "crm-upsert-record",
+                "params": {
+                  "object": "patient_lead",
+                  "matchOn": "email",
+                  "stage": "Contacted (<60s)"
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "treatmentInterest": {
+                          "type": "string"
+                        },
+                        "leadSource": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              },
+              {
+                "name": "hand_off",
+                "description": "Pauses automation and escalates emergencies, clinical questions, or human requests to staff.",
+                "nodeKey": "conversation-handoff",
+                "params": {
+                  "conversationId": "{{ item.conversationId }}",
+                  "pauseBot": true
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "note": {
+                      "type": "string",
+                      "description": "Short clinical/triage summary for front desk staff"
+                    }
+                  },
+                  "required": [
+                    "note"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dmTrigger",
+          "to": "agentNode"
+        }
+      ]
+    },
+    {
+      "ref": "lead-nurture-drip",
+      "name": "Dental: Day-2 patient nurture drip",
+      "description": "Daily job finding unbooked dental leads untouched for 2 days (nurtureStep=None) and sending an educational first-visit & patient trust email.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dailySched",
+          "key": "schedule-trigger",
+          "name": "Daily at 10:00",
+          "params": {
+            "rule": "daily",
+            "time": "10:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findLeads",
+          "key": "crm-find-records",
+          "name": "Find leads awaiting Step 1",
+          "params": {
+            "object": "patient_lead",
+            "filters": {
+              "nurtureStep": "None"
+            },
+            "before": {
+              "updatedAt": "2d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markStep1",
+          "key": "crm-update-record",
+          "name": "Mark Step 1 Sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "nurtureStep": "Step 1 Sent"
+            }
+          }
+        },
+        {
+          "ref": "sendStep1",
+          "key": "email-node",
+          "name": "Send Day-2 trust email",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "What to expect at your first dental visit (no pressure)",
+            "text": "Hi {{ item.data.name }},\n\nChoosing a dental clinic is a big decision. Whether you asked about {{ default(item.data.treatmentInterest, \"a smile consultation\") }} or a routine checkup, our visits are gentle, transparent, and zero-pressure — you always leave with clear photos, options, and upfront pricing.\n\nReply to this email anytime with questions about insurance or available times this week.\n\nWarm regards,\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dailySched",
+          "to": "findLeads"
+        },
+        {
+          "from": "findLeads",
+          "to": "markStep1",
+          "port": "found"
+        },
+        {
+          "from": "markStep1",
+          "to": "sendStep1"
+        }
+      ]
+    },
+    {
+      "ref": "lead-nurture-followup",
+      "name": "Dental: Day-5 financing & booking follow-up",
+      "description": "Follows up 3 days after Step 1 with monthly payment/financing info and a soft invitation to book.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dailySched",
+          "key": "schedule-trigger",
+          "name": "Daily at 14:00",
+          "params": {
+            "rule": "daily",
+            "time": "14:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findLeads",
+          "key": "crm-find-records",
+          "name": "Find leads awaiting Step 2",
+          "params": {
+            "object": "patient_lead",
+            "filters": {
+              "nurtureStep": "Step 1 Sent"
+            },
+            "before": {
+              "updatedAt": "3d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markStep2",
+          "key": "crm-update-record",
+          "name": "Mark Step 2 Sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "nurtureStep": "Step 2 Sent"
+            }
+          }
+        },
+        {
+          "ref": "sendStep2",
+          "key": "email-node",
+          "name": "Send Day-5 financing email",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Quick question about your dental consultation?",
+            "text": "Hi {{ item.data.name }},\n\nJust checking back in — if timing or budget held you back on {{ default(item.data.treatmentInterest, \"your consultation\") }}, we offer flexible monthly payment options and most major PPO insurance verification before you come in.\n\nReply with 'OPTIONS' for a breakdown or let us know what days work best.\n\nWarm regards,\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dailySched",
+          "to": "findLeads"
+        },
+        {
+          "from": "findLeads",
+          "to": "markStep2",
+          "port": "found"
+        },
+        {
+          "from": "markStep2",
+          "to": "sendStep2"
+        }
+      ]
+    },
+    {
+      "ref": "booking-confirm-sync",
+      "name": "Dental: consultation confirmation & CRM sync",
+      "description": "When a patient books on Calendar, moves their CRM lead to Consult Booked and emails pre-visit prep instructions.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "bookedTrig",
+          "key": "calendar-trigger",
+          "name": "When consultation is booked",
+          "params": {
+            "event": "booking.created"
+          }
+        },
+        {
+          "ref": "upsertBooked",
+          "key": "crm-upsert-record",
+          "name": "Update lead to Consult Booked",
+          "params": {
+            "object": "patient_lead",
+            "matchOn": "email",
+            "stage": "Consult Booked",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}",
+              "nurtureStep": "Completed"
+            }
+          }
+        },
+        {
+          "ref": "confirmEmail",
+          "key": "email-node",
+          "name": "Send confirmation & prep checklist",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Confirmed: {{ item.booking.typeName }} on {{ item.booking.when }}",
+            "text": "Hi {{ item.booking.guest.name }},\n\nYour {{ item.booking.typeName }} is confirmed for {{ item.booking.when }}.\nLocation: {{ item.booking.location }}\n\nQuick prep: please bring a photo ID and insurance card (if applicable), and arrive 10 minutes early.\nNeed to reschedule? {{ item.booking.manageUrl }}\n\nSee you soon,\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "bookedTrig",
+          "to": "upsertBooked"
+        },
+        {
+          "from": "bookedTrig",
+          "to": "confirmEmail"
+        }
+      ]
+    },
+    {
+      "ref": "booking-reminders-24h",
+      "name": "Dental: 24-hour email & SMS reminder",
+      "description": "Sends a 24-hour appointment reminder by email and SMS (when phone is available) to cut no-shows.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "remind24",
+          "key": "calendar-trigger",
+          "name": "24 hours before visit",
+          "params": {
+            "event": "booking.starting",
+            "minutesBefore": 1440
+          }
+        },
+        {
+          "ref": "remindEmail",
+          "key": "email-node",
+          "name": "24h email reminder",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Reminder: {{ item.booking.typeName }} tomorrow",
+            "text": "Hi {{ item.booking.guest.name }},\n\nQuick reminder that your {{ item.booking.typeName }} is scheduled for {{ item.booking.when }}.\nWhere: {{ item.booking.location }}\n\nNeed to move it? Please use this link as early as possible: {{ item.booking.manageUrl }}\n\nThe Clinic Team"
+          }
+        },
+        {
+          "ref": "hasPhone",
+          "key": "condition-node",
+          "name": "Has phone for SMS?",
+          "params": {
+            "matchType": "AND",
+            "conditions": [
+              {
+                "value1": "{{ item.booking.guest.phone }}",
+                "operator": "is_not_empty",
+                "value2": ""
+              }
+            ]
+          }
+        },
+        {
+          "ref": "remindSms",
+          "key": "send-sms",
+          "name": "24h SMS reminder",
+          "params": {
+            "to": "{{ item.booking.guest.phone }}",
+            "text": "Reminder: your {{ item.booking.typeName }} is tomorrow ({{ item.booking.when }}). Need to change times? {{ item.booking.manageUrl }}"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "remind24",
+          "to": "remindEmail"
+        },
+        {
+          "from": "remind24",
+          "to": "hasPhone"
+        },
+        {
+          "from": "hasPhone",
+          "to": "remindSms",
+          "port": "true"
+        }
+      ]
+    },
+    {
+      "ref": "cancellation-noshow-recovery",
+      "name": "Dental: cancellation & rebooking recovery",
+      "description": "When an appointment is cancelled, moves CRM lead to No-Show / Reschedule, sends a low-friction rebook link, and creates a front-desk task.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "cancelTrig",
+          "key": "calendar-trigger",
+          "name": "When booking is cancelled",
+          "params": {
+            "event": "booking.cancelled"
+          }
+        },
+        {
+          "ref": "upsertCancel",
+          "key": "crm-upsert-record",
+          "name": "Flag No-Show / Reschedule",
+          "params": {
+            "object": "patient_lead",
+            "matchOn": "email",
+            "stage": "No-Show / Reschedule",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}"
+            }
+          }
+        },
+        {
+          "ref": "followTask",
+          "key": "crm-add-activity",
+          "name": "Schedule front-desk outreach",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "type": "task",
+            "body": "Follow up with {{ item.data.name }} ({{ default(item.data.phone, \"no phone on file\") }}) to rebook cancelled dental appointment.",
+            "dueInDays": 1
+          }
+        },
+        {
+          "ref": "rebookEmail",
+          "key": "email-node",
+          "name": "Send empathetic rebook link",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Sorry we missed you — pick a new time anytime",
+            "text": "Hi {{ item.booking.guest.name }},\n\nNo worries at all about cancelling {{ item.booking.typeName }}. Whenever schedules clear up, you can grab a fresh time in seconds here: {{ item.booking.bookingUrl }}\n\nWarm regards,\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "cancelTrig",
+          "to": "upsertCancel"
+        },
+        {
+          "from": "upsertCancel",
+          "to": "followTask"
+        },
+        {
+          "from": "cancelTrig",
+          "to": "rebookEmail"
+        }
+      ]
+    },
+    {
+      "ref": "post-visit-review",
+      "name": "Dental: post-visit Google review request",
+      "description": "Two hours after a completed visit, thanks the patient and asks for a quick Google review while the experience is fresh.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "endedTrig",
+          "key": "calendar-trigger",
+          "name": "2 hours after visit ends",
+          "params": {
+            "event": "booking.ended",
+            "minutesAfter": 120
+          }
+        },
+        {
+          "ref": "markWon",
+          "key": "crm-upsert-record",
+          "name": "Move lead to Active Patient",
+          "params": {
+            "object": "patient_lead",
+            "matchOn": "email",
+            "stage": "Active Patient",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}",
+              "reviewRequested": true
+            }
+          }
+        },
+        {
+          "ref": "reviewEmail",
+          "key": "email-node",
+          "name": "Request Google review",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Thank you for visiting us today!",
+            "text": "Hi {{ item.booking.guest.name }},\n\nThank you for trusting us with your smile today! If you had a great visit, a quick 30-second Google review helps neighbors find care they can trust:\n\nLeave a review: https://example.com/google-review\n\nIf anything at all could have been better, simply reply to this email directly so our clinic director can make it right.\n\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "endedTrig",
+          "to": "markWon"
+        },
+        {
+          "from": "endedTrig",
+          "to": "reviewEmail"
+        }
+      ]
+    },
+    {
+      "ref": "six-month-hygiene-recall",
+      "name": "Dental: 6-month hygiene recall campaign",
+      "description": "Weekly scan for patients whose last visit date was 180+ days ago without recallSent, sending a friendly 6-month cleaning reminder.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "weeklyTrig",
+          "key": "schedule-trigger",
+          "name": "Every Monday at 09:00",
+          "params": {
+            "rule": "weekly",
+            "weekday": "monday",
+            "time": "09:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findDue",
+          "key": "crm-find-records",
+          "name": "Find overdue 6-month patients",
+          "params": {
+            "object": "patient_lead",
+            "filters": {
+              "recallSent": "false"
+            },
+            "before": {
+              "lastVisitDate": "180d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markRecalled",
+          "key": "crm-update-record",
+          "name": "Mark recall sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "recallSent": true
+            }
+          }
+        },
+        {
+          "ref": "recallEmail",
+          "key": "email-node",
+          "name": "Send 6-month recall email",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Time for your 6-month hygiene checkup",
+            "text": "Hi {{ item.data.name }},\n\nIt has been about 6 months since your last dental visit — which means your routine cleaning and checkup window is open!\n\nReply to this email with mornings or afternoons that suit you, and we will reserve your spot right away.\n\nThe Clinic Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "weeklyTrig",
+          "to": "findDue"
+        },
+        {
+          "from": "findDue",
+          "to": "markRecalled",
+          "port": "found"
+        },
+        {
+          "from": "markRecalled",
+          "to": "recallEmail"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1219 @@
+{
+  "format": "flowverse.template/v1",
+  "key": "med-spa-growth",
+  "name": "Med spa: IG lead gen, consult booking & touch-up recall",
+  "version": "1.0.0",
+  "category": "Healthcare & Aesthetics",
+  "icon": "sparkles",
+  "summary": "Instagram comment-to-DM & offer funnel capture, AI aesthetic DM concierge, after-hours AI voice receptionist + SMS follow-up, consult prep, 24h post-care Google reviews, and 110-day neurotoxin touch-up recall.",
+  "description": "Done-for-you client acquisition, aesthetic consultation booking, and membership/touch-up retention engine for med spas. Combines fast Instagram Comment-to-DM capture, under-60-second quiz/offer speed-to-lead, 24/7 AI DM and Voice concierges backed by your Knowledge Base, multi-day trust & financing nurture, 48h pre-treatment prep guides, cancellation recovery, 24-hour post-treatment reviews (timed after mild redness settles), and 110-day Botox/HydraFacial maintenance reactivation.",
+  "tags": [
+    "medspa",
+    "aesthetics",
+    "botox",
+    "hydrafacial",
+    "instagram",
+    "comment-to-dm",
+    "voice-ai",
+    "nurture",
+    "recall"
+  ],
+  "setup": [
+    "Create your consultation Booking Type in Calendar > Booking types (default slug referenced by the AI concierges: aesthetics-consult) and set injector/esthetician Availability hours.",
+    "Build a Skin Glow / VIP Offer funnel form in Forms & Funnels mapping name, email, phone, and treatment_interest onto CRM, and link it in 'Med Spa: offer funnel speed-to-lead' (or leave empty to catch every form).",
+    "Populate Knowledge Base FAQs with treatment pricing ranges, pre/post-care rules, injector credentials, Cherry/financing plans, and downtime details before activating the AI DM and Voice concierges.",
+    "Connect Instagram/Facebook in Conversations > Channels (and Twilio Voice/SMS numbers if activating Phone / Voice AI and SMS follow-ups).",
+    "Replace https://example.com/google-review in 'Med Spa: 24h post-care & Google review' with your clinic's Google Business review URL."
+  ],
+  "credentials": [
+    {
+      "ref": "email",
+      "label": "Med Spa Email (SMTP)",
+      "description": "Sends offer guides, trust & financing nurture emails, pre-treatment prep instructions, reviews, and touch-up reminders.",
+      "types": [
+        "smtp"
+      ]
+    },
+    {
+      "ref": "llm",
+      "label": "AI Model",
+      "description": "Powers the Instagram/WhatsApp DM Concierge and After-Hours Voice Receptionist (OpenAI-compatible or Anthropic).",
+      "types": [
+        "openai",
+        "anthropic"
+      ]
+    }
+  ],
+  "objects": [
+    {
+      "key": "client_lead",
+      "label": "Client Lead",
+      "pluralLabel": "Client Leads",
+      "icon": "users",
+      "primaryField": "name",
+      "description": "Aesthetic prospects and active med spa clients tracked from IG comment/DM through recurring touch-ups.",
+      "fields": [
+        {
+          "key": "name",
+          "label": "Full Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone"
+        },
+        {
+          "key": "treatmentInterest",
+          "label": "Treatment Interest",
+          "type": "select",
+          "options": [
+            "Botox / Dysport",
+            "Dermal Fillers",
+            "HydraFacial / Skin Glow",
+            "Laser Hair Removal",
+            "Microneedling / RF",
+            "Weight / Wellness",
+            "Package / Membership",
+            "Consultation"
+          ]
+        },
+        {
+          "key": "leadSource",
+          "label": "Lead Source",
+          "type": "select",
+          "options": [
+            "Instagram Comment-to-DM",
+            "Instagram / FB DM",
+            "Quiz / Offer Funnel",
+            "Phone / Voice AI",
+            "Referral",
+            "Reactivation"
+          ]
+        },
+        {
+          "key": "budgetOrFinancing",
+          "label": "Financing Interest",
+          "type": "select",
+          "options": [
+            "Ready Now",
+            "Interested in Cherry / Financing",
+            "Just Exploring"
+          ]
+        },
+        {
+          "key": "nurtureStep",
+          "label": "Nurture Step",
+          "type": "select",
+          "options": [
+            "None",
+            "Step 1 Sent",
+            "Step 2 Sent",
+            "Completed"
+          ]
+        },
+        {
+          "key": "lastTreatmentDate",
+          "label": "Last Treatment Date",
+          "type": "date"
+        },
+        {
+          "key": "touchupRecallSent",
+          "label": "Touch-Up Recall Sent",
+          "type": "boolean"
+        },
+        {
+          "key": "notes",
+          "label": "Notes",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "key": "package_quote",
+      "label": "Package Quote",
+      "pluralLabel": "Package Quotes",
+      "icon": "package",
+      "primaryField": "packageName",
+      "description": "High-ticket multi-session series, full-face rejuvenation quotes, and VIP aesthetic memberships.",
+      "fields": [
+        {
+          "key": "packageName",
+          "label": "Package Name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "client",
+          "label": "Client",
+          "type": "relation",
+          "relationTo": "client_lead"
+        },
+        {
+          "key": "clientName",
+          "label": "Client Name",
+          "type": "text"
+        },
+        {
+          "key": "email",
+          "label": "Email",
+          "type": "email"
+        },
+        {
+          "key": "phone",
+          "label": "Phone",
+          "type": "phone"
+        },
+        {
+          "key": "packageType",
+          "label": "Package Type",
+          "type": "select",
+          "options": [
+            "Neurotoxin Bundle",
+            "Full-Face Rejuvenation",
+            "Laser Series (6x)",
+            "Skin Membership",
+            "Custom Plan"
+          ]
+        },
+        {
+          "key": "estimatedValue",
+          "label": "Estimated Value",
+          "type": "number"
+        },
+        {
+          "key": "status",
+          "label": "Status",
+          "type": "select",
+          "options": [
+            "Presented",
+            "Financing Review",
+            "Purchased",
+            "Declined"
+          ]
+        }
+      ]
+    }
+  ],
+  "pipelines": [
+    {
+      "objectKey": "client_lead",
+      "name": "Client Acquisition",
+      "stages": [
+        {
+          "name": "New Lead",
+          "color": "gray",
+          "kind": "open"
+        },
+        {
+          "name": "Qualified / DM Active",
+          "color": "blue",
+          "kind": "open"
+        },
+        {
+          "name": "Consult Booked",
+          "color": "violet",
+          "kind": "open"
+        },
+        {
+          "name": "No-Show / Cancelled",
+          "color": "amber",
+          "kind": "open"
+        },
+        {
+          "name": "VIP / Active Client",
+          "color": "green",
+          "kind": "won"
+        },
+        {
+          "name": "Dormant",
+          "color": "red",
+          "kind": "lost"
+        }
+      ]
+    },
+    {
+      "objectKey": "package_quote",
+      "name": "Package & Membership Pipeline",
+      "stages": [
+        {
+          "name": "Plan Shared",
+          "color": "blue",
+          "kind": "open"
+        },
+        {
+          "name": "Financing / Follow-Up",
+          "color": "amber",
+          "kind": "open"
+        },
+        {
+          "name": "Enrolled",
+          "color": "green",
+          "kind": "won"
+        },
+        {
+          "name": "Passed",
+          "color": "red",
+          "kind": "lost"
+        }
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "ref": "offer-funnel-speed-to-lead",
+      "name": "Med Spa: offer funnel speed-to-lead",
+      "description": "Captures VIP offer/quiz submissions, upserts Client Lead, replies within 60 seconds via email & SMS, and moves qualified leads forward.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "formTrig",
+          "key": "form-trigger",
+          "name": "Offer form submitted",
+          "params": {
+            "form": "",
+            "field": "",
+            "value": ""
+          }
+        },
+        {
+          "ref": "upsertClient",
+          "key": "crm-upsert-record",
+          "name": "Save client lead",
+          "params": {
+            "object": "client_lead",
+            "matchOn": "email",
+            "stage": "New Lead",
+            "data": {
+              "name": "{{ item.name }}",
+              "email": "{{ item.email }}",
+              "phone": "{{ item.phone }}",
+              "treatmentInterest": "{{ default(item.fields.treatment_interest, item.fields.treatmentInterest) }}",
+              "leadSource": "Quiz / Offer Funnel",
+              "nurtureStep": "None"
+            }
+          }
+        },
+        {
+          "ref": "guideEmail",
+          "key": "email-node",
+          "name": "Send treatment guide",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Your aesthetic consultation guide & VIP offer",
+            "text": "Hi {{ item.data.name }},\n\nThank you for requesting details on {{ default(item.data.treatmentInterest, \"your consultation\") }}! Every consultation includes a custom skin & facial assessment with clear pricing and zero pressure.\n\nReply to let us know whether this week or next works best for a private consultation.\n\nWarmly,\nThe Med Spa Team"
+          }
+        },
+        {
+          "ref": "hasPhone",
+          "key": "condition-node",
+          "name": "Has phone number?",
+          "params": {
+            "matchType": "AND",
+            "conditions": [
+              {
+                "value1": "{{ item.data.phone }}",
+                "operator": "is_not_empty",
+                "value2": ""
+              }
+            ]
+          }
+        },
+        {
+          "ref": "moveActive",
+          "key": "crm-move-stage",
+          "name": "Move to Qualified / DM Active",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "stage": "Qualified / DM Active"
+          }
+        },
+        {
+          "ref": "sendSms",
+          "key": "send-sms",
+          "name": "Send instant VIP SMS",
+          "params": {
+            "to": "{{ item.data.phone }}",
+            "text": "Hi {{ item.data.name }}, saw you grabbed our VIP offer! Would you prefer an afternoon or morning aesthetic consult this week?"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "formTrig",
+          "to": "upsertClient"
+        },
+        {
+          "from": "upsertClient",
+          "to": "guideEmail"
+        },
+        {
+          "from": "upsertClient",
+          "to": "hasPhone"
+        },
+        {
+          "from": "hasPhone",
+          "to": "moveActive",
+          "port": "true"
+        },
+        {
+          "from": "moveActive",
+          "to": "sendSms"
+        }
+      ]
+    },
+    {
+      "ref": "ig-comment-to-dm-glow",
+      "name": "Med Spa: IG comment-to-DM glow funnel",
+      "description": "Triggers on Reels/Post keywords (glow, botox, filler, facial, laser, price) — sends private DM offer first, then warm public comment reply.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "commentTrig",
+          "key": "meta-comment-trigger",
+          "name": "IG / FB keyword comment",
+          "params": {
+            "channel": "",
+            "keywords": "glow, botox, filler, facial, laser, price, info, link, menu",
+            "posts": ""
+          }
+        },
+        {
+          "ref": "privateReply",
+          "key": "meta-private-reply",
+          "name": "DM treatment menu & offer",
+          "params": {
+            "commentId": "{{ item.comment.id }}",
+            "text": "Hi {{ item.comment.fromName }}! So glad you loved the results. I just opened our VIP treatment menu & consult details for you here — which area or treatment are you most excited to explore?"
+          }
+        },
+        {
+          "ref": "publicReply",
+          "key": "meta-reply-comment",
+          "name": "Publicly confirm DM sent",
+          "params": {
+            "commentId": "{{ item.comment.id }}",
+            "text": "Just sent the menu & VIP details to your DMs {{ item.comment.fromName }}!"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "commentTrig",
+          "to": "privateReply"
+        },
+        {
+          "from": "privateReply",
+          "to": "publicReply"
+        }
+      ]
+    },
+    {
+      "ref": "aesthetic-dm-concierge",
+      "name": "Med Spa IG/DM concierge",
+      "description": "Warm, luxury-toned 24/7 AI aesthetic concierge for Instagram, Messenger & WhatsApp: shares verified menu/downtime/financing FAQs and books consultations.",
+      "kind": "agent",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dmTrig",
+          "key": "meta-message-trigger",
+          "name": "DM received",
+          "params": {
+            "channel": "",
+            "when": "text"
+          }
+        },
+        {
+          "ref": "agent",
+          "key": "ai-agent",
+          "name": "Aesthetic Concierge",
+          "credentials": {
+            "llm": "llm"
+          },
+          "params": {
+            "instructions": "You are the luxury aesthetic concierge AI assistant for our med spa on Instagram, Messenger, and WhatsApp.\n- If firstMessage is true, begin by warmly noting you are an automated clinic assistant.\n- Keep replies inviting, concise (2 to 3 short sentences), and natural — never pushy.\n- Clinical boundaries: NEVER give medical advice, assess contraindications (pregnancy, medications, active infections), or ask for medical history photos. Hand off medical questions, complications, or human requests immediately via hand_off.\n- Use your Knowledge Base for service menu, pricing ranges, downtime expectations, injector credentials, and Cherry/financing plans.\n- To book an aesthetic consultation (default booking type slug: 'aesthetics-consult' unless Knowledge Base names another), collect name, email, and preferred timeframe, check open times with find_free_times, book with book_consult, and save the lead with save_client_lead.\n- Always send one message per inbound turn via the reply tool.",
+            "input": "First message: {{ item.firstMessage }}\nFrom: {{ item.contact.name }} on {{ item.channel.kind }}\nMessage: {{ item.message.text }}",
+            "memory": "conversation",
+            "conversationId": "{{ item.conversationId }}",
+            "memoryMessages": 20,
+            "knowledge": {
+              "enabled": true,
+              "limit": 5
+            },
+            "responseFormat": "text",
+            "maxSteps": 8,
+            "maxTokens": 800,
+            "tools": [
+              {
+                "name": "reply",
+                "description": "Sends your message to the client in this conversation.",
+                "nodeKey": "meta-send-message",
+                "params": {
+                  "conversationId": "{{ item.conversationId }}"
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "name": "find_free_times",
+                "description": "Finds open consultation slots in Calendar.",
+                "nodeKey": "calendar-find-slots",
+                "params": {
+                  "days": 7,
+                  "limit": 8
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Booking type slug, e.g. aesthetics-consult"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              {
+                "name": "book_consult",
+                "description": "Books an available consultation time.",
+                "nodeKey": "calendar-book",
+                "params": {},
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "start",
+                    "name",
+                    "email"
+                  ]
+                }
+              },
+              {
+                "name": "save_client_lead",
+                "description": "Creates or updates the Client Lead record in CRM.",
+                "nodeKey": "crm-upsert-record",
+                "params": {
+                  "object": "client_lead",
+                  "matchOn": "email",
+                  "stage": "Qualified / DM Active"
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "treatmentInterest": {
+                          "type": "string"
+                        },
+                        "leadSource": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              },
+              {
+                "name": "hand_off",
+                "description": "Pauses AI and notifies the med spa team to take over.",
+                "nodeKey": "conversation-handoff",
+                "params": {
+                  "conversationId": "{{ item.conversationId }}",
+                  "pauseBot": true
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "note"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dmTrig",
+          "to": "agent"
+        }
+      ]
+    },
+    {
+      "ref": "after-hours-voice-receptionist",
+      "name": "Med Spa Voice AI receptionist",
+      "description": "Answers inbound/after-hours Twilio phone calls with natural voice AI, answers clinic FAQs, checks Calendar slots, and books consultations live.",
+      "kind": "agent",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "callTrig",
+          "key": "call-trigger",
+          "name": "Inbound phone call",
+          "params": {
+            "number": "",
+            "greeting": "Thank you for calling our med spa. I am our automated booking assistant — how can I help with your skin or aesthetic consultation today?",
+            "language": "en-US",
+            "ttsProvider": "ElevenLabs",
+            "transcriptionProvider": "Deepgram",
+            "interruptible": true,
+            "filler": "One moment while I check our schedule.",
+            "fillerDelay": 2,
+            "maxMinutes": 10,
+            "directions": "in"
+          }
+        },
+        {
+          "ref": "voiceAgent",
+          "key": "ai-agent",
+          "name": "Voice Receptionist",
+          "credentials": {
+            "llm": "llm"
+          },
+          "params": {
+            "instructions": "You are the phone receptionist for our med spa.\n- Speak in short, natural, warm spoken sentences suitable for a phone call (avoid bullet lists or markdown).\n- Never give medical advice; offer to connect or have a nurse/coordinator call back for clinical questions.\n- Answer clinic hours, location, and general treatment overview from the Knowledge Base.\n- Offer to book an aesthetic consultation (default booking type slug: 'aesthetics-consult'): check open slots with find_free_times, confirm caller name and email clearly (spell out email if unclear), book via book_consult, and save via save_client_lead.",
+            "input": "Caller phone: {{ item.contact.phone }}\nFirst turn: {{ item.firstMessage }}\nCaller said: {{ item.message.text }}",
+            "knowledge": {
+              "enabled": true,
+              "limit": 4
+            },
+            "responseFormat": "text",
+            "maxSteps": 6,
+            "maxTokens": 450,
+            "tools": [
+              {
+                "name": "find_free_times",
+                "description": "Looks up open consultation times in Calendar.",
+                "nodeKey": "calendar-find-slots",
+                "params": {
+                  "days": 7,
+                  "limit": 6
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Booking type slug, e.g. aesthetics-consult"
+                    },
+                    "timezone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              {
+                "name": "book_consult",
+                "description": "Books an available consultation slot for the caller.",
+                "nodeKey": "calendar-book",
+                "params": {},
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Booking type slug, e.g. aesthetics-consult"
+                    },
+                    "start": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "email": {
+                      "type": "string"
+                    },
+                    "phone": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "start",
+                    "name",
+                    "email"
+                  ]
+                }
+              },
+              {
+                "name": "save_client_lead",
+                "description": "Saves caller lead details to the CRM.",
+                "nodeKey": "crm-upsert-record",
+                "params": {
+                  "object": "client_lead",
+                  "matchOn": "email",
+                  "stage": "Qualified / DM Active"
+                },
+                "credentials": {},
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "email": {
+                          "type": "string"
+                        },
+                        "phone": {
+                          "type": "string"
+                        },
+                        "treatmentInterest": {
+                          "type": "string"
+                        },
+                        "leadSource": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "callTrig",
+          "to": "voiceAgent"
+        }
+      ]
+    },
+    {
+      "ref": "post-call-sms-followup",
+      "name": "Med Spa: post-call SMS summary",
+      "description": "Sends an immediate post-call SMS thank-you after inbound calls so callers have the clinic contact thread in their texts.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "callEndTrig",
+          "key": "call-event-trigger",
+          "name": "When phone call ends",
+          "params": {
+            "event": "call.ended",
+            "direction": "in",
+            "agent": ""
+          }
+        },
+        {
+          "ref": "hasPhone",
+          "key": "condition-node",
+          "name": "Has caller phone?",
+          "params": {
+            "matchType": "AND",
+            "conditions": [
+              {
+                "value1": "{{ item.call.contact.phone }}",
+                "operator": "is_not_empty",
+                "value2": ""
+              }
+            ]
+          }
+        },
+        {
+          "ref": "sendSms",
+          "key": "send-sms",
+          "name": "Send post-call SMS",
+          "params": {
+            "to": "{{ item.call.contact.phone }}",
+            "text": "Thanks for calling our med spa! Feel free to text us right back here anytime with treatment questions or preferred consult days."
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "callEndTrig",
+          "to": "hasPhone"
+        },
+        {
+          "from": "hasPhone",
+          "to": "sendSms",
+          "port": "true"
+        }
+      ]
+    },
+    {
+      "ref": "aesthetic-nurture-step1",
+      "name": "Med Spa: Day-2 results & injector trust drip",
+      "description": "Finds unbooked client leads untouched for 2 days (nurtureStep=None) and shares natural-results philosophy and injector credentials.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dailySched",
+          "key": "schedule-trigger",
+          "name": "Daily at 11:00",
+          "params": {
+            "rule": "daily",
+            "time": "11:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findLeads",
+          "key": "crm-find-records",
+          "name": "Find leads awaiting Step 1",
+          "params": {
+            "object": "client_lead",
+            "filters": {
+              "nurtureStep": "None"
+            },
+            "before": {
+              "updatedAt": "2d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markStep1",
+          "key": "crm-update-record",
+          "name": "Mark Step 1 Sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "nurtureStep": "Step 1 Sent"
+            }
+          }
+        },
+        {
+          "ref": "sendEmail",
+          "key": "email-node",
+          "name": "Send Day-2 trust email",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Our approach to natural-looking results",
+            "text": "Hi {{ item.data.name }},\n\nMost first-time aesthetic guests worry about looking overdone — our licensed clinical injectors start conservatively with customized facial balancing tailored to your features.\n\nIf you still have questions about {{ default(item.data.treatmentInterest, \"your consultation\") }}, simply reply and our clinical coordinator will help.\n\nWarmly,\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dailySched",
+          "to": "findLeads"
+        },
+        {
+          "from": "findLeads",
+          "to": "markStep1",
+          "port": "found"
+        },
+        {
+          "from": "markStep1",
+          "to": "sendEmail"
+        }
+      ]
+    },
+    {
+      "ref": "aesthetic-nurture-step2",
+      "name": "Med Spa: Day-5 membership & financing follow-up",
+      "description": "Follows up 3 days after Step 1 with monthly membership & Cherry financing options.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "dailySched",
+          "key": "schedule-trigger",
+          "name": "Daily at 15:00",
+          "params": {
+            "rule": "daily",
+            "time": "15:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findLeads",
+          "key": "crm-find-records",
+          "name": "Find leads awaiting Step 2",
+          "params": {
+            "object": "client_lead",
+            "filters": {
+              "nurtureStep": "Step 1 Sent"
+            },
+            "before": {
+              "updatedAt": "3d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markStep2",
+          "key": "crm-update-record",
+          "name": "Mark Step 2 Sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "nurtureStep": "Step 2 Sent"
+            }
+          }
+        },
+        {
+          "ref": "sendEmail",
+          "key": "email-node",
+          "name": "Send Day-5 membership email",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Flexible aesthetic memberships & open consult times",
+            "text": "Hi {{ item.data.name }},\n\nQuick note — many clients pair their {{ default(item.data.treatmentInterest, \"aesthetic\") }} plan with our monthly glow membership or split treatments into easy monthly payments.\n\nWant us to hold a quick consult spot this week? Reply with your preferred days!\n\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "dailySched",
+          "to": "findLeads"
+        },
+        {
+          "from": "findLeads",
+          "to": "markStep2",
+          "port": "found"
+        },
+        {
+          "from": "markStep2",
+          "to": "sendEmail"
+        }
+      ]
+    },
+    {
+      "ref": "consult-confirm-and-prep",
+      "name": "Med Spa: consultation confirmation & prep guide",
+      "description": "Confirms aesthetic consultations, moves CRM lead to Consult Booked, and delivers a pre-treatment prep guide.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "bookedTrig",
+          "key": "calendar-trigger",
+          "name": "When consult is booked",
+          "params": {
+            "event": "booking.created"
+          }
+        },
+        {
+          "ref": "upsertBooked",
+          "key": "crm-upsert-record",
+          "name": "Move lead to Consult Booked",
+          "params": {
+            "object": "client_lead",
+            "matchOn": "email",
+            "stage": "Consult Booked",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}",
+              "nurtureStep": "Completed"
+            }
+          }
+        },
+        {
+          "ref": "prepEmail",
+          "key": "email-node",
+          "name": "Send confirmation & prep guide",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Confirmed: {{ item.booking.typeName }} on {{ item.booking.when }}",
+            "text": "Hi {{ item.booking.guest.name }},\n\nWe are excited to welcome you for {{ item.booking.typeName }} on {{ item.booking.when }}!\nLocation: {{ item.booking.location }}\n\nPre-visit prep (48 hours prior):\n- Avoid alcohol and non-prescribed blood-thinning supplements if planning injectables.\n- Pause strong retinoids/exfoliants 48 hours before facials or lasers.\n\nNeed to move times? {{ item.booking.manageUrl }}\n\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "bookedTrig",
+          "to": "upsertBooked"
+        },
+        {
+          "from": "bookedTrig",
+          "to": "prepEmail"
+        }
+      ]
+    },
+    {
+      "ref": "consult-cancel-recovery",
+      "name": "Med Spa: cancellation & reschedule recovery",
+      "description": "Moves cancelled consults to No-Show / Cancelled, emails a frictionless rebook link, and creates a coordinator task.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "cancelTrig",
+          "key": "calendar-trigger",
+          "name": "When consult is cancelled",
+          "params": {
+            "event": "booking.cancelled"
+          }
+        },
+        {
+          "ref": "upsertCancel",
+          "key": "crm-upsert-record",
+          "name": "Move to No-Show / Cancelled",
+          "params": {
+            "object": "client_lead",
+            "matchOn": "email",
+            "stage": "No-Show / Cancelled",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}"
+            }
+          }
+        },
+        {
+          "ref": "coordTask",
+          "key": "crm-add-activity",
+          "name": "Assign coordinator rebook task",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "type": "task",
+            "body": "Reach out to {{ item.data.name }} ({{ default(item.data.phone, \"no phone on file\") }}) to rebook cancelled med spa consult.",
+            "dueInDays": 1
+          }
+        },
+        {
+          "ref": "rebookEmail",
+          "key": "email-node",
+          "name": "Send rebooking link",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Let's find another time for your visit",
+            "text": "Hi {{ item.booking.guest.name }},\n\nWe completely understand schedules change! Whenever you are ready to rebook your {{ item.booking.typeName }}, grab a convenient opening here: {{ item.booking.bookingUrl }}\n\nWarmly,\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "cancelTrig",
+          "to": "upsertCancel"
+        },
+        {
+          "from": "upsertCancel",
+          "to": "coordTask"
+        },
+        {
+          "from": "cancelTrig",
+          "to": "rebookEmail"
+        }
+      ]
+    },
+    {
+      "ref": "post-treatment-review-24h",
+      "name": "Med Spa: 24h post-care & Google review",
+      "description": "Waits 24 hours after treatment ends (after initial redness/swelling settles), updates lead to VIP / Active Client, and requests a Google review.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "ended24h",
+          "key": "calendar-trigger",
+          "name": "24 hours after appointment ends",
+          "params": {
+            "event": "booking.ended",
+            "minutesAfter": 1440
+          }
+        },
+        {
+          "ref": "markVip",
+          "key": "crm-upsert-record",
+          "name": "Move lead to VIP / Active Client",
+          "params": {
+            "object": "client_lead",
+            "matchOn": "email",
+            "stage": "VIP / Active Client",
+            "data": {
+              "name": "{{ item.booking.guest.name }}",
+              "email": "{{ item.booking.guest.email }}",
+              "phone": "{{ item.booking.guest.phone }}"
+            }
+          }
+        },
+        {
+          "ref": "reviewEmail",
+          "key": "email-node",
+          "name": "Send post-care & review link",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.booking.guest.email }}",
+            "subject": "Checking in after your visit!",
+            "text": "Hi {{ item.booking.guest.name }},\n\nChecking in to make sure everything feels great after your visit! Remember to keep hydrated, wear broad-spectrum SPF, and reach out anytime if post-care questions pop up.\n\nIf you loved your experience, a quick Google review means the world to our team:\nhttps://example.com/google-review\n\nWarmly,\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "ended24h",
+          "to": "markVip"
+        },
+        {
+          "from": "ended24h",
+          "to": "reviewEmail"
+        }
+      ]
+    },
+    {
+      "ref": "touchup-recall-110d",
+      "name": "Med Spa: 110-day neurotoxin & glow touch-up recall",
+      "description": "Every Tuesday morning, scans for clients 110+ days past their last treatment without touchupRecallSent and sends a maintenance touch-up invite.",
+      "kind": "workflow",
+      "activate": true,
+      "nodes": [
+        {
+          "ref": "weeklySched",
+          "key": "schedule-trigger",
+          "name": "Every Tuesday at 10:00",
+          "params": {
+            "rule": "weekly",
+            "weekday": "tuesday",
+            "time": "10:00",
+            "timezone": "UTC"
+          }
+        },
+        {
+          "ref": "findDue",
+          "key": "crm-find-records",
+          "name": "Find clients due for touch-up",
+          "params": {
+            "object": "client_lead",
+            "filters": {
+              "touchupRecallSent": "false"
+            },
+            "before": {
+              "lastTreatmentDate": "110d"
+            },
+            "limit": 50
+          }
+        },
+        {
+          "ref": "markSent",
+          "key": "crm-update-record",
+          "name": "Mark touch-up recall sent",
+          "params": {
+            "recordId": "{{ item.id }}",
+            "data": {
+              "touchupRecallSent": true
+            }
+          }
+        },
+        {
+          "ref": "recallEmail",
+          "key": "email-node",
+          "name": "Send 3.5-month touch-up invite",
+          "credentials": {
+            "smtp": "email"
+          },
+          "params": {
+            "to": "{{ item.data.email }}",
+            "subject": "Ready for your skin & touch-up refresh?",
+            "text": "Hi {{ item.data.name }},\n\nIt has been about 3.5 to 4 months since your last aesthetic session — the ideal window for neurotoxin maintenance or a HydraFacial glow refresh before results fade completely.\n\nReply with preferred days and we will grab your favorite time!\n\nThe Med Spa Team"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "weeklySched",
+          "to": "findDue"
+        },
+        {
+          "from": "findDue",
+          "to": "markSent",
+          "port": "found"
+        },
+        {
+          "from": "markSent",
+          "to": "recallEmail"
+        }
+      ]
+    }
+  ]
+}
