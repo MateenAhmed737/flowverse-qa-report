@@ -2,8 +2,8 @@
 
 **Live Interactive Report (GitHub Pages):** [https://mateenahmed737.github.io/flowverse-qa-report/](https://mateenahmed737.github.io/flowverse-qa-report/)  
 **Coverage:** `14 / 14` Tracks Complete · **`226` Scenarios** (`143 PASS` · `67 FAIL` · `16 BLOCKED`)  
-**Findings:** **`354`** (`QA-001`–`QA-354`: `65 High`, `154 Med`, `122 Low`, `13 Nit`) — **`321 / 354` (`90.7%`)** with verified UI screenshots (`33` pure code/API audit findings)  
-**Missing Features:** **`63 / 63` (`100%`)** screenshot-backed · **Hardcoded Branding Entries:** **`61`** (`BR-01`–`BR-61`, `28` with screenshots) · **Bundled Screenshots:** **`515`** image files under [`images/`](images/)
+**Findings:** **`355`** (`QA-001`–`QA-355`: `66 High`, `154 Med`, `122 Low`, `13 Nit`) — **`321 / 355` (`90.4%`)** with verified UI screenshots (`34` pure code/API audit findings)  
+**Missing Features:** **`63 / 64` (`98%`)** screenshot-backed · **Hardcoded Branding Entries:** **`61`** (`BR-01`–`BR-61`, `28` with screenshots) · **Bundled Screenshots:** **`515`** image files under [`images/`](images/)
 
 ---
 
@@ -16,7 +16,7 @@
   - [med-spa-growth.flowverse-template.json](dfy_templates/med-spa-growth.flowverse-template.json) (`11` workflows/agents, `2` CRM objects)
 - **Read inline on GitHub:** Open the [Master QA Report](flowverse_master_qa_report.md) or any module report under [`qa_modules/`](qa_modules/) (14 tracks) — every finding and bottom **Visual Reference Gallery** renders screenshots inline.
 - **Share a single offline HTML file:** Download [flowverse_qa_visual_report_standalone.html](flowverse_qa_visual_report_standalone.html) (*Open file → Download raw*, `14.69 MB`) and open it in any browser. Works **100% offline** with all `303` unique screenshots embedded.
-- **Import into Notion / ClickUp / Sheets:** Use [flowverse_master_qa_findings.csv](flowverse_master_qa_findings.csv) (`354` RFC-4180 rows; screenshot URLs point directly to `images/...` in this repository).
+- **Import into Notion / ClickUp / Sheets:** Use [flowverse_master_qa_findings.csv](flowverse_master_qa_findings.csv) (`355` RFC-4180 rows; screenshot URLs point directly to `images/...` in this repository).
 - **Clone / ZIP interactive viewer:** Download this repository as a ZIP (or `git clone`) and open [flowverse_qa_visual_report.html](flowverse_qa_visual_report.html) locally.
 
 ---
@@ -36,7 +36,7 @@
 | 9 | **DFY Templates & Custom Import** | Complete | 12 | 6 / 6 / 0 | 24 (6 Bug, 6 Edge Case, 8 UI/UX, 4 Missing Feature — 2 High, 10 Med, 10 Low, 2 Nit) | [09_templates_import.md](qa_modules/09_templates_import.md) |
 | 9B | **Built-in Templates Deep E2E QA (All 4 Templates)** | Complete | 12 | 6 / 4 / 2 | 31 (12 Bug, 8 Edge Case, 6 UI/UX, 5 Missing Feature — 8 High, 17 Med, 5 Low, 1 Nit) | [09b_templates_e2e.md](qa_modules/09b_templates_e2e.md) |
 | 9B-2 | **Store Sync & Live AI Re-Tests (WooCommerce, Shopify & 5 Agents)** | Complete | 12 | 3 / 8 / 1 | 19 (7 Bug, 2 Edge Case, 7 UI/UX, 3 Missing Feature — 4 High, 10 Med, 5 Low, 0 Nit) | [09b2_store_ai_e2e.md](qa_modules/09b2_store_ai_e2e.md) |
-| 10 | **Dashboard, Shell, Auth, Profile, Org, IAM & Docs** | Complete | 16 | 5 / 11 / 0 | 21 (11 Bug, 1 Edge Case, 6 UI/UX, 3 Missing Feature — 4 High, 7 Med, 10 Low, 0 Nit) | [10_dashboard_shell_auth_docs.md](qa_modules/10_dashboard_shell_auth_docs.md) |
+| 10 | **Dashboard, Shell, Auth, Profile, Org, IAM & Docs** | Complete | 16 | 5 / 11 / 0 | 22 (11 Bug, 1 Edge Case, 6 UI/UX, 4 Missing Feature — 5 High, 7 Med, 10 Low, 0 Nit) | [10_dashboard_shell_auth_docs.md](qa_modules/10_dashboard_shell_auth_docs.md) |
 | 11 | **Live Meta & Local Docker E2E (OAuth, Webhooks, Inbox, Publish & Social DM)** | Complete | 8 | 5 / 3 / 0 | 9 (3 Bug, 2 Edge Case, 4 UI/UX, 0 Missing Feature — 2 High, 3 Med, 4 Low, 0 Nit) | [11_live_meta_e2e.md](qa_modules/11_live_meta_e2e.md) |
 | 12 | **DFY Niche Templates E2E QA (Dental & Med Spa)** | Complete | 23 | 17 / 0 / 6 | 7 (3 Bug, 1 Edge Case, 3 UI/UX, 0 Missing Feature — 1 High, 3 Med, 2 Low, 1 Nit) | [12_dfy_niche_templates_e2e.md](qa_modules/12_dfy_niche_templates_e2e.md) |
-| **Total** | **All 14 Tracks (100% Complete)** | Complete | **226** | **143 / 67 / 16** | 354 (114 Bug, 64 Edge Case, 113 UI/UX, 63 Missing Feature — 65 High, 154 Med, 122 Low, 13 Nit) + 61 Branding (`BR-01`–`BR-61`) | [flowverse_master_qa_findings.csv](flowverse_master_qa_findings.csv) |
+| **Total** | **All 14 Tracks (100% Complete)** | Complete | **226** | **143 / 67 / 16** | 355 (114 Bug, 64 Edge Case, 113 UI/UX, 64 Missing Feature — 66 High, 154 Med, 122 Low, 13 Nit) + 61 Branding (`BR-01`–`BR-61`) | [flowverse_master_qa_findings.csv](flowverse_master_qa_findings.csv) |

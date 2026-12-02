@@ -4,7 +4,7 @@
 **Real-UI Execution (Public Auth & Docs Half):** Module 10 Step A — Real-UI E2E QA (Dashboard, Shell, Auth, Profile, O... (`codex/gpt-6.2-sol`, `medium`)  
 **Real-UI Execution (Authenticated Chrome CDP Half):** Module 10 Step A-2 — Authenticated Chrome CDP E2E QA (M10-01..M10-16)... (`codex/gpt-6.2-sol`, `medium`)  
 **Single Visual Pixel & Code Audit (Step B):** Module 10 + M9B2-04B/C Step B (gemini-4-neon Medium) — Single Visual ... (`antigravity/gemini-4-neon`, `medium`)  
-**Summary Counts:** **16 Scenarios** (`5 PASS`, `11 FAIL`, `0 BLOCKED`) · **49 Screenshots Audited** · **21 New Deduplicated Findings** (`11 Bug`, `1 Edge Case`, `6 UI/UX`, `3 Missing Feature` — `4 High`, `7 Med`, `10 Low`, `0 Nit`) · **5 New Branding Entries (`BR-55`–`BR-59`)** · **5 Cross-Referenced Existing Findings**
+**Summary Counts:** **16 Scenarios** (`5 PASS`, `11 FAIL`, `0 BLOCKED`) · **49 Screenshots Audited** · **22 New Deduplicated Findings** (`11 Bug`, `1 Edge Case`, `6 UI/UX`, `4 Missing Feature` — `5 High`, `7 Med`, `10 Low`, `0 Nit`) · **5 New Branding Entries (`BR-55`–`BR-59`)** · **5 Cross-Referenced Existing Findings**
 
 ---
 
@@ -82,13 +82,14 @@
 
 ---
 
-## 5. Missing Basic Features (`QA-336`–`QA-338`)
+## 5. Missing Basic Features (`QA-336`–`QA-338`, `QA-355`)
 
 | ID | Severity | Missing Feature | Expected World-Class Capability | Code / Gap Location | Proof |
 |---|---|---|---|---|---|
 | QA-336 | **Medium** | No 404 Not Found page or `'Coming soon'` placeholder for unknown URLs and planned routes (`/iam/groups`, `/iam/simulator`, `/organization/audit`) | Dedicated 404 screen for unmatched URLs and explicit `'Coming soon / Enterprise'` screen for planned routes rather than silently bouncing to `'/'`. | `App.tsx:230`; `registry.ts:222,226,242` | [36-tablet-dashboard.png](../images/m10/36-tablet-dashboard.png) |
 | QA-337 | **Low** | No in-app confirmation modal on `MembersPage`, no member search/filter, and no workspace rename/description edit on `WorkspacesPage` | Accessible in-app confirmation modal (`Escape` support), member search/role filter, and owner edit modal on `WorkspacesPage`. | `MembersPage.tsx:205`; `WorkspacesPage.tsx:54-78` | [22-organization-workspaces.png](../images/m10/22-organization-workspaces.png), [24-organization-viewer-invite.png](../images/m10/24-organization-viewer-invite.png) |
 | QA-338 | **Low** | `LicensePage` docs link navigates away in same tab and CLI snippet lacks copy-to-clipboard button | Open `/docs/editions/` in a new tab (`target="_blank" rel="noreferrer"`) and add a Copy button on the `./flowverse license` command. | `LicensePage.tsx:90-94` | [40-tablet-license.png](../images/m10/40-tablet-license.png), [46-mobile-license.png](../images/m10/46-mobile-license.png) |
+| QA-355 | **High** | No frontend server-state caching layer (`@tanstack/react-query`): `232` `useEffect` fetches, `17` raw `setInterval` polls, and stale `redux-persist` slices *(ClickUp `z8vk7pcd7z`, Status: `Scoping`)* | Adopt `@tanstack/react-query` with `workspaceId`-prefixed keys, `queryClient.clear()` on workspace switch/logout, `30s` `staleTime`, visibility-aware polling (`refetchIntervalInBackground: false`), `AbortSignal` cleanup, and client-only `redux-persist` (addresses `QA-016`, `QA-048`, `QA-117`, `QA-119`, `QA-143`, `QA-174`, `QA-194`, `QA-195`, `QA-268`). | `package.json`; `src/store/store.ts`; `232` `useEffect` / `17` `setInterval` loops across `src/features/*` | — |
 
 ---
 
@@ -114,7 +115,7 @@
 <!-- VISUAL_GALLERY_START -->
 ## Visual Reference Gallery (Item-by-Item Screenshots)
 
-Showing inline screenshots for **21 / 21** findings in this module (code/API-only findings with no UI capture are listed at the bottom).
+Showing inline screenshots for **21 / 22** findings in this module (code/API-only findings with no UI capture are listed at the bottom).
 
 ### QA-318 — Profile save is blocked by overly strict phone regex (rejecting optional/0-prefixed/dashed phones) and gatewayAuth.ts omits profile/password/delete/reset write routes
 **Category:** Bug · **Severity:** High · **Status:** Open  
@@ -266,5 +267,9 @@ Showing inline screenshots for **21 / 21** findings in this module (code/API-onl
 
 ![QA-338 — 40-tablet-license.png](../images/m10/40-tablet-license.png)
 ![QA-338 — 46-mobile-license.png](../images/m10/46-mobile-license.png)
+
+### Code / API Audit Findings (No UI Screenshot)
+
+- **QA-355** (*Missing Feature*, **High**): No frontend server-state caching layer (`@tanstack/react-query`): 232 `useEffect` fetches, 17 raw `setInterval` polls, and stale `redux-persist` slices
 
 <!-- VISUAL_GALLERY_END -->
